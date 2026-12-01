@@ -26,7 +26,7 @@ Ui.BarWidget {
   readonly property color accentInk: Palette.inkOn(accent, ink, Commons.Color.background)
   readonly property color softInk: Qt.tint(ink, Qt.alpha(background, 0.32))
   readonly property color surface: Qt.alpha(ink, 0.055)
-  readonly property string scriptFolder: Qt.resolvedUrl(".").toString().replace(/^file:\/\//, "")
+  readonly property string scriptFolder: decodeURIComponent(Qt.resolvedUrl(".").toString().replace(/^file:\/\//, ""))
   property var report: null
   property var results: []
   property string requestedPlace: ""
@@ -62,6 +62,19 @@ Ui.BarWidget {
     return Qt.locale(Commons.I18n.formatLocale).dayName(
       new Date(parts[0], parts[1] - 1, parts[2]).getDay(), Locale.ShortFormat)
   }
+  function localTime(value) {
+    if (!value) return "—"
+    const [hours, minutes] = value.split(":").map(Number)
+    // Open-Meteo supplies the city's wall-clock time without an offset.
+    return new Date(2000, 0, 15, hours, minutes).toLocaleTimeString(
+      Qt.locale(Commons.I18n.formatLocale), Locale.ShortFormat)
+  }
+  function localTimestamp(value) {
+    const [year, month, day] = value.slice(0, 10).split("-").map(Number)
+    const date = new Date(year, month - 1, day, 12).toLocaleDateString(
+      Qt.locale(Commons.I18n.formatLocale), Locale.ShortFormat)
+    return date + " " + localTime(value.slice(11))
+  }
   function save(key, value) {
     const entry = Object.assign({}, settings, {id: moduleName})
     entry[key] = value
@@ -73,13 +86,13 @@ Ui.BarWidget {
     if (fetch.running) return
     requested = true
     requestedPlace = placeKey
-    fetch.command = ["python3", "-B", decodeURIComponent(scriptFolder) + "weather.py",
+    fetch.command = ["python3", "-B", scriptFolder + "weather.py",
       "forecast", String(place.lat), String(place.lon)]
     fetch.running = true
     if (automatic) ticker.restart()
   }
   function noticeText(notice) {
-    return strings.t(notice.kind).arg(notice.time.replace("T", " "))
+    return strings.t(notice.kind).arg(localTimestamp(notice.time))
   }
   function notifyForecast() {
     if (!forecastAlerts || failed || !report || !bar) return
@@ -98,7 +111,7 @@ Ui.BarWidget {
     results = []
     searchStatus = ""
     const language = Commons.I18n.formatLocale.split(/[-_]/)[0]
-    lookup.command = ["python3", "-B", decodeURIComponent(scriptFolder) + "weather.py",
+    lookup.command = ["python3", "-B", scriptFolder + "weather.py",
       "search", query, language]
     lookup.running = true
   }
@@ -450,8 +463,8 @@ Ui.BarWidget {
                 delegate: ForecastRow {
                   required property var modelData
                   period: modelData.time.slice(0, 10) === root.report?.time.slice(0, 10)
-                    ? modelData.time.slice(11)
-                    : strings.t("weekdayTime").arg(root.weekday(modelData.time.slice(0, 10))).arg(modelData.time.slice(11))
+                    ? root.localTime(modelData.time.slice(11))
+                    : strings.t("weekdayTime").arg(root.weekday(modelData.time.slice(0, 10))).arg(root.localTime(modelData.time.slice(11)))
                   code: modelData.code
                   night: modelData.night
                   chance: modelData.rain
@@ -518,8 +531,8 @@ Ui.BarWidget {
                   { key: "visibility", value: root.unit(root.report.visibility == null ? null : root.report.visibility / 1000, " km", 1) },
                   { key: "uv", value: root.unit(root.report.uv, "", 1) },
                   { key: "rainTotal", value: root.unit(root.report.rainTotal, " mm", 1) },
-                  { key: "sunrise", value: root.report.sunrise ?? "—" },
-                  { key: "sunset", value: root.report.sunset ?? "—" }
+                  { key: "sunrise", value: root.localTime(root.report.sunrise) },
+                  { key: "sunset", value: root.localTime(root.report.sunset) }
                 ] : []
                 delegate: RowLayout {
                   required property var modelData
@@ -532,7 +545,7 @@ Ui.BarWidget {
             Label {
               Layout.fillWidth: true
               visible: root.failed || !!root.report
-              text: root.report ? strings.t(root.failed ? "stale" : "updated").arg(root.report.time.replace("T", " "))
+              text: root.report ? strings.t(root.failed ? "stale" : "updated").arg(root.localTimestamp(root.report.time))
                                 : strings.t("failed")
               color: root.failed ? Commons.Color.urgent : root.softInk
               wrapMode: Text.WordWrap
