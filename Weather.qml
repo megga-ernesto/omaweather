@@ -31,6 +31,7 @@ Ui.BarWidget {
   property var results: []
   property string requestedPlace: ""
   property string searchStatus: ""
+  property string cityDraft: ""
   property bool requested: false
   property bool opened: false
   property bool configuring: false
@@ -594,34 +595,40 @@ Ui.BarWidget {
               title: strings.t("location")
               RowLayout {
                 Layout.fillWidth: true
-                Controls.TextField {
-                  id: city
+                Loader {
+                  id: cityLoader
                   Layout.fillWidth: true
                   Layout.preferredHeight: root.s(34)
-                  placeholderText: strings.t("city")
-                  Accessible.name: strings.t("city")
-                  placeholderTextColor: root.softInk
-                  color: root.ink
-                  selectionColor: root.accent
-                  selectedTextColor: root.accentInk
-                  font.family: Commons.Style.font.family
-                  font.pixelSize: Commons.Style.font.body
-                  enabled: !lookup.running
-                  maximumLength: 80
-                  leftPadding: root.s(10)
-                  background: Rectangle {
-                    radius: height / 2
-                    color: root.surface
-                    border.width: 1
-                    border.color: city.activeFocus ? root.accent : Qt.alpha(root.ink, 0.15)
+                  active: root.opened && root.configuring
+                  sourceComponent: Controls.TextField {
+                    id: city
+                    text: root.cityDraft
+                    placeholderText: strings.t("city")
+                    Accessible.name: strings.t("city")
+                    placeholderTextColor: root.softInk
+                    color: root.ink
+                    selectionColor: root.accent
+                    selectedTextColor: root.accentInk
+                    font.family: Commons.Style.font.family
+                    font.pixelSize: Commons.Style.font.body
+                    enabled: !lookup.running
+                    maximumLength: 80
+                    leftPadding: root.s(10)
+                    background: Rectangle {
+                      radius: height / 2
+                      color: root.surface
+                      border.width: 1
+                      border.color: city.activeFocus ? root.accent : Qt.alpha(root.ink, 0.15)
+                    }
+                    onTextEdited: root.cityDraft = text
+                    onAccepted: root.search(text)
                   }
-                  onAccepted: root.search(text)
                 }
                 Action {
                   tooltipText: strings.t("search")
                   iconText: "󰍉"
-                  enabled: !lookup.running && city.text.trim().length >= 2
-                  onClicked: root.search(city.text)
+                  enabled: !lookup.running && root.cityDraft.trim().length >= 2
+                  onClicked: root.search(root.cityDraft)
                 }
               }
               Label {
@@ -641,7 +648,8 @@ Ui.BarWidget {
                   onClicked: {
                     if (root.save("place", modelData)) {
                       root.results = []
-                      city.clear()
+                      root.cityDraft = ""
+                      cityLoader.item?.clear()
                     }
                   }
                 }

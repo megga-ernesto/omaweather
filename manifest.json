@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "elmegga.omaweather",
   "name": "ElMeGGa OmaWeather",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "author": "ElMeGGa",
   "description": "Open-Meteo conditions, 24-hour and five-day forecasts, and optional storm, hail and heavy-rain notices.",
   "kinds": [
