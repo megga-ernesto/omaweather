@@ -8,6 +8,7 @@
   "outlook": "Five-day forecast", "today": "Today", "rainChance": "Rain",
   "source": "Data from Open-Meteo", "location": "Location", "city": "Search for a city",
   "search": "Search", "noCities": "No cities found.", "searchFailed": "Could not search for a city.",
+  "units": "Units", "imperialUnits": "Imperial units (°F, mph, in)",
   "updates": "Updates", "automatic": "Refresh in the background",
   "interval": "Interval", "minutes": "%1 min", "manual": "Manual updates",
   "appearance": "Appearance", "glass": "Glass", "blur": "Blur the backdrop",

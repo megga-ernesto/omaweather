@@ -8,6 +8,7 @@
   "outlook": "Próximos cinco días", "today": "Hoy", "rainChance": "Lluvia",
   "source": "Datos de Open-Meteo", "location": "Ubicación", "city": "Buscar ciudad",
   "search": "Buscar", "noCities": "No se encontraron ciudades.", "searchFailed": "No se pudo buscar la ciudad.",
+  "units": "Unidades", "imperialUnits": "Unidades imperiales (°F, mph, in)",
   "updates": "Actualización", "automatic": "Consultar en segundo plano",
   "interval": "Intervalo", "minutes": "%1 min", "manual": "Actualización manual",
   "appearance": "Apariencia", "glass": "Cristal", "blur": "Difuminar el fondo",

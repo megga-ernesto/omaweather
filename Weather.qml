@@ -19,6 +19,7 @@ Ui.BarWidget {
   readonly property int minutes: intervals.includes(setting("minutes", 15)) ? setting("minutes", 15) : 15
   readonly property bool automatic: setting("automatic", true) === true
   readonly property bool forecastAlerts: setting("forecastAlerts", false) === true
+  readonly property bool imperial: setting("units", "metric") === "imperial"
 
   readonly property color ink: Commons.Color.popups.text
   readonly property color background: Commons.Color.popups.background
@@ -53,7 +54,8 @@ Ui.BarWidget {
 
   function s(value) { return Commons.Style.space(value) }
   function decimal(value) { return value === null ? "—" : Commons.I18n.formatNumber(value, 0) }
-  function temp(value) { return value === null ? "—" : decimal(value) + "°" }
+  function temp(value) { return value == null ? "—" : decimal(imperial ? value * 9 / 5 + 32 : value) + "°" }
+  function speed(value) { return unit(value == null ? null : imperial ? value / 1.609344 : value, imperial ? " mph" : " km/h") }
   function unit(value, suffix, precision = 0) {
     return value == null ? "—" : Commons.I18n.formatNumber(value, precision) + suffix
   }
@@ -377,7 +379,7 @@ Ui.BarWidget {
                     Layout.fillWidth: true
                     font.bold: true
                     font.pixelSize: root.s(21)
-                    text: root.report ? root.temp(root.report.temperature) + "C" : "—"
+                    text: root.report ? root.temp(root.report.temperature) + (root.imperial ? "F" : "C") : "—"
                   }
                   Label {
                     Layout.fillWidth: true
@@ -419,7 +421,7 @@ Ui.BarWidget {
                 model: [
                   { key: "feels", value: root.report ? root.temp(root.report.feels) : "—" },
                   { key: "humidity", value: root.report?.humidity != null ? root.decimal(root.report.humidity) + "%" : "—" },
-                  { key: "wind", value: root.report?.wind != null ? root.decimal(root.report.wind) + " km/h" : "—" }
+                  { key: "wind", value: root.speed(root.report?.wind) }
                 ]
                 delegate: Rectangle {
                   required property var modelData
@@ -525,12 +527,12 @@ Ui.BarWidget {
               Layout.fillWidth: true
               Repeater {
                 model: root.report ? [
-                  { key: "gusts", value: root.unit(root.report.gusts, " km/h") },
-                  { key: "pressure", value: root.unit(root.report.pressure, " hPa") },
+                  { key: "gusts", value: root.speed(root.report.gusts) },
+                  { key: "pressure", value: (root.imperial ? root.unit(root.report.pressure == null ? null : root.report.pressure * 0.0295299830714, " inHg", 2) : root.unit(root.report.pressure, " hPa")) },
                   { key: "clouds", value: root.unit(root.report.clouds, "%") },
-                  { key: "visibility", value: root.unit(root.report.visibility == null ? null : root.report.visibility / 1000, " km", 1) },
+                  { key: "visibility", value: root.unit(root.report.visibility == null ? null : root.report.visibility / (root.imperial ? 1609.344 : 1000), root.imperial ? " mi" : " km", 1) },
                   { key: "uv", value: root.unit(root.report.uv, "", 1) },
-                  { key: "rainTotal", value: root.unit(root.report.rainTotal, " mm", 1) },
+                  { key: "rainTotal", value: (root.imperial ? root.unit(root.report.rainTotal == null ? null : root.report.rainTotal / 25.4, " in", 2) : root.unit(root.report.rainTotal, " mm", 1)) },
                   { key: "sunrise", value: root.localTime(root.report.sunrise) },
                   { key: "sunset", value: root.localTime(root.report.sunset) }
                 ] : []
@@ -666,6 +668,16 @@ Ui.BarWidget {
                     }
                   }
                 }
+              }
+            }
+            OmaGroup {
+              Layout.fillWidth: true
+              title: strings.t("units")
+              Toggle {
+                Layout.fillWidth: true
+                text: strings.t("imperialUnits")
+                checked: root.imperial
+                onClicked: if (!root.save("units", checked ? "imperial" : "metric")) checked = Qt.binding(() => root.imperial)
               }
             }
             OmaGroup {
