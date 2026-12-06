@@ -15,6 +15,7 @@ Clima para la barra de Omarchy. Consulta las condiciones actuales, las próximas
 - Pronóstico de cinco días con mínimas, máximas y condiciones.
 - Detalles de sensación térmica, humedad, viento, ráfagas, presión, nubosidad, visibilidad, UV, precipitación, amanecer y atardecer.
 - Búsqueda de ciudades, actualización manual y consultas automáticas opcionales cada 5, 15, 30 o 60 minutos.
+- Unidades métricas o imperiales (°F, mph, inHg, mi, in) desde **Ajustes → Unidades**.
 - Interfaz en español e inglés, hora local del dato y última lectura disponible si falla una consulta.
 - Avisos opcionales de pronóstico para tormentas eléctricas, tormentas con granizo y lluvia intensa.
 
